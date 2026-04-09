@@ -1,33 +1,52 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <title>Mobile Calculator</title>
+  <title>Smart Calculator</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <style>
     body {
       margin: 0;
-      background: black;
       font-family: Arial;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      transition: 0.3s;
+    }
+
+    body.dark {
+      background: #121212;
     }
 
     .calculator {
-      max-width: 400px;
+      max-width: 350px;
       margin: auto;
-      height: 100vh;
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
-      padding: 10px;
+      margin-top: 40px;
+      background: #ffffff;
+      padding: 20px;
+      border-radius: 20px;
+      box-shadow: 0px 10px 30px rgba(0,0,0,0.2);
+      transition: 0.3s;
+    }
+
+    body.dark .calculator {
+      background: #1e1e1e;
+      color: white;
     }
 
     #display {
-      color: white;
-      font-size: 50px;
+      width: 100%;
+      height: 70px;
+      font-size: 30px;
       text-align: right;
-      padding: 20px;
       border: none;
-      background: black;
+      margin-bottom: 15px;
+      background: #f1f3f6;
+      border-radius: 10px;
+      padding: 10px;
+    }
+
+    body.dark #display {
+      background: #333;
+      color: white;
     }
 
     .buttons {
@@ -37,22 +56,62 @@
     }
 
     button {
-      height: 70px;
-      font-size: 22px;
+      height: 60px;
       border: none;
-      border-radius: 50%;
+      border-radius: 15px;
+      font-size: 20px;
       cursor: pointer;
+      transition: 0.2s;
+      box-shadow: 0px 4px 10px rgba(0,0,0,0.2);
     }
 
-    .gray { background: #a5a5a5; }
-    .dark { background: #333; color: white; }
-    .orange { background: orange; color: white; }
+    button:hover {
+      transform: scale(1.08);
+    }
+
+    button:active {
+      transform: scale(0.95);
+    }
+
+    .number {
+      background: #f1f3f6;
+    }
+
+    body.dark .number {
+      background: #444;
+      color: white;
+    }
+
+    .operator {
+      background: #ff7a18;
+      color: white;
+    }
+
+    .equal {
+      background: #28a745;
+      color: white;
+    }
+
+    .clear {
+      background: #dc3545;
+      color: white;
+    }
 
     .zero {
       grid-column: span 2;
-      border-radius: 40px;
-      text-align: left;
-      padding-left: 25px;
+    }
+
+    .toggle {
+      text-align: right;
+      margin-bottom: 10px;
+    }
+
+    .toggle button {
+      height: 35px;
+      font-size: 14px;
+      background: #333;
+      color: white;
+      border-radius: 10px;
     }
   </style>
 </head>
@@ -61,57 +120,72 @@
 
 <div class="calculator">
 
+  <div class="toggle">
+    <button onclick="toggleMode()">🌙 Mode</button>
+  </div>
+
   <input type="text" id="display" disabled>
 
   <div class="buttons">
-    <button class="gray" onclick="clearDisplay()">C</button>
-    <button class="gray" onclick="press('%')">%</button>
-    <button class="gray" onclick="backspace()">⌫</button>
-    <button class="orange" onclick="press('/')">÷</button>
+    <button class="clear" onclick="pressBtn('clear')">C</button>
+    <button class="operator" onclick="pressBtn('%')">%</button>
+    <button class="operator" onclick="pressBtn('back')">⌫</button>
+    <button class="operator" onclick="pressBtn('/')">÷</button>
 
-    <button class="dark" onclick="press('7')">7</button>
-    <button class="dark" onclick="press('8')">8</button>
-    <button class="dark" onclick="press('9')">9</button>
-    <button class="orange" onclick="press('*')">×</button>
+    <button class="number" onclick="pressBtn('7')">7</button>
+    <button class="number" onclick="pressBtn('8')">8</button>
+    <button class="number" onclick="pressBtn('9')">9</button>
+    <button class="operator" onclick="pressBtn('*')">×</button>
 
-    <button class="dark" onclick="press('4')">4</button>
-    <button class="dark" onclick="press('5')">5</button>
-    <button class="dark" onclick="press('6')">6</button>
-    <button class="orange" onclick="press('-')">−</button>
+    <button class="number" onclick="pressBtn('4')">4</button>
+    <button class="number" onclick="pressBtn('5')">5</button>
+    <button class="number" onclick="pressBtn('6')">6</button>
+    <button class="operator" onclick="pressBtn('-')">−</button>
 
-    <button class="dark" onclick="press('1')">1</button>
-    <button class="dark" onclick="press('2')">2</button>
-    <button class="dark" onclick="press('3')">3</button>
-    <button class="orange" onclick="press('+')">+</button>
+    <button class="number" onclick="pressBtn('1')">1</button>
+    <button class="number" onclick="pressBtn('2')">2</button>
+    <button class="number" onclick="pressBtn('3')">3</button>
+    <button class="operator" onclick="pressBtn('+')">+</button>
 
-    <button class="dark zero" onclick="press('0')">0</button>
-    <button class="dark" onclick="press('.')">.</button>
-    <button class="orange" onclick="calculate()">=</button>
+    <button class="number zero" onclick="pressBtn('0')">0</button>
+    <button class="number" onclick="pressBtn('.')">.</button>
+    <button class="equal" onclick="pressBtn('=')">=</button>
   </div>
-
 </div>
 
 <script>
-function press(val) {
-  document.getElementById("display").value += val;
+function sound() {
+  let audio = new Audio("https://www.soundjay.com/buttons/sounds/button-16.mp3");
+  audio.play();
 }
 
-function calculate() {
-  try {
-    document.getElementById("display").value =
-      eval(document.getElementById("display").value);
-  } catch {
-    alert("Invalid Input");
+function vibrate() {
+  if (navigator.vibrate) navigator.vibrate(50);
+}
+
+function pressBtn(val) {
+  sound();
+  vibrate();
+
+  let display = document.getElementById("display");
+
+  if (val === "clear") {
+    display.value = "";
+  } else if (val === "back") {
+    display.value = display.value.slice(0, -1);
+  } else if (val === "=") {
+    try {
+      display.value = eval(display.value);
+    } catch {
+      alert("Invalid Input");
+    }
+  } else {
+    display.value += val;
   }
 }
 
-function clearDisplay() {
-  document.getElementById("display").value = "";
-}
-
-function backspace() {
-  let val = document.getElementById("display").value;
-  document.getElementById("display").value = val.slice(0, -1);
+function toggleMode() {
+  document.body.classList.toggle("dark");
 }
 </script>
 
